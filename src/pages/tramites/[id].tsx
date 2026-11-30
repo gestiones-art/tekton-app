@@ -29,6 +29,10 @@ const SUBESTADOS_MUNICIPIO = [
   { key: 'otros', label: '📎 Otros' },
 ]
 
+const SUBESTADOS_CLIENTE = [
+  { key: 'entregado_saldo_pendiente', label: '💰 Entregado · saldo pendiente' },
+]
+
 const RESPONSABLES = [
   { key: 'admin', label: 'Adm/Comercial', color: '#3b82f6' },
   { key: 'tecnica', label: 'Técnica', color: '#f97316' },
@@ -139,21 +143,26 @@ export default function TramiteDetalle() {
     setMovimientos(data || [])
   }
 
+  const puedeRegistrar = Boolean(nuevaNota.trim() || nuevoSubestado === 'entregado_saldo_pendiente')
+
   async function registrarMovimiento() {
-    if (!nuevaNota && !nuevoSubestado) return
+    if (!puedeRegistrar) return
     setSaving(true)
     const estadoFinal = nuevoSubestado || tramite?.estado_actual || ''
+    const nota = nuevaNota.trim() || (nuevoSubestado === 'entregado_saldo_pendiente'
+      ? 'Documentación entregada. Saldo pendiente de cobro.'
+      : '')
     const responsableAnterior = tramite?.pelota || 'admin'
 
     await supabase.from('movimientos').insert({
-      tramite_id: id, estado: estadoFinal, nota: nuevaNota,
+      tramite_id: id, estado: estadoFinal, nota: nota,
       pelota: nuevoResponsable, registrado_por: 'admin',
       link: nuevoLink
     })
     await supabase.from('tramites').update({
       estado_actual: estadoFinal,
       pelota: nuevoResponsable,
-      ultima_nota: nuevaNota,
+      ultima_nota: nota,
       ultima_accion_at: new Date().toISOString(),
     }).eq('id', id)
 
@@ -161,7 +170,7 @@ export default function TramiteDetalle() {
       ...prev,
       estado_actual: estadoFinal,
       pelota: nuevoResponsable,
-      ultima_nota: nuevaNota,
+      ultima_nota: nota,
       ultima_accion_at: new Date().toISOString(),
     } : prev)
 
@@ -364,7 +373,7 @@ export default function TramiteDetalle() {
   const estadoLabel = (key: string) => {
     if (key === 'finalizado') return '✅ Finalizado'
     const norm = ESTADO_MAP[key] || key
-    const todos = [...SUBESTADOS_TECNICA, ...SUBESTADOS_MUNICIPIO]
+    const todos = [...SUBESTADOS_TECNICA, ...SUBESTADOS_MUNICIPIO, ...SUBESTADOS_CLIENTE]
     return todos.find(s => s.key === norm)?.label || norm.replace(/_/g, ' ')
   }
 
@@ -372,6 +381,8 @@ export default function TramiteDetalle() {
     ? SUBESTADOS_TECNICA
     : nuevoResponsable === 'municipio'
     ? SUBESTADOS_MUNICIPIO
+    : nuevoResponsable === 'cliente'
+    ? SUBESTADOS_CLIENTE
     : []
 
   if (!tramite) return (
@@ -595,10 +606,10 @@ export default function TramiteDetalle() {
                 </p>
               )}
 
-              <button onClick={registrarMovimiento} disabled={saving || !nuevaNota} style={{
+              <button onClick={registrarMovimiento} disabled={saving || !puedeRegistrar} style={{
                 padding: 10, fontSize: 14, fontWeight: 600,
                 background: TEAL, color: '#1a2332', border: 'none', borderRadius: 10,
-                opacity: !nuevaNota ? 0.5 : 1
+                opacity: puedeRegistrar ? 1 : 0.5
               }}>{saving ? 'Guardando...' : 'Registrar'}</button>
             </div>
           </div>

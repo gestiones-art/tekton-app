@@ -7,6 +7,7 @@ const DARK2 = '#243044'
 const BORDER = 'rgba(255,255,255,0.08)'
 
 const ESTADO_LABEL: Record<string, string> = {
+  entregado_saldo_pendiente: 'Entregado · saldo pendiente',
   dibujo: 'Dibujo', correc_catastro: 'Correc. Catastro', correc_op: 'Correc. OP',
   validar_presu: 'Validar Presu.', catastro: 'Catastro', obras: 'Obras Particulares',
   ordenamiento: 'Ordenamiento Urbano', otros: 'Otros',

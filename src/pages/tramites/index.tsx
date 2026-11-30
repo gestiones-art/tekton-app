@@ -173,6 +173,9 @@ export default function Tramites() {
           </p>
         )}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+          {estadoNorm(t) === 'entregado_saldo_pendiente' && (
+            <span style={{ fontSize: 11, color: '#fbbf24' }}>Entregado · saldo pendiente</span>
+          )}
           {t.dibujante && <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)' }}>✏️ {t.dibujante}</span>}
           {checkPendientes > 0 && <span style={{ fontSize: 11, color: '#fbbf24' }}>☐ {checkPendientes} pte{checkPendientes > 1 ? 's' : ''}</span>}
           {esVencido && <span style={{ fontSize: 11, color: '#f87171', marginLeft: 'auto' }}>⚠ {dias}d sin mover</span>}
